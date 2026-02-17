@@ -4,7 +4,7 @@ import { SiteHeader } from "~/components/site-header";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { authMiddleware } from "~/middleware/auth";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authed")({
 	server: {
 		middleware: [authMiddleware],
 	},
@@ -17,8 +17,10 @@ export default function App() {
 			<AppSidebar />
 			<SidebarInset>
 				<SiteHeader />
-				<Outlet />
+				<div className="p-6">
+					<Outlet />
+				</div>
 			</SidebarInset>
 		</SidebarProvider>
-	)
+	);
 }
