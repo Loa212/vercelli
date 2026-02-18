@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronsUpDown, PlusCircle, Search } from "lucide-react";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { Check, ChevronsUpDown, Search } from "lucide-react";
 import * as React from "react";
 import {
 	Popover,
@@ -8,33 +9,17 @@ import {
 	PopoverTrigger,
 } from "~/components/ui/popover";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
 import { Button } from "./ui/button";
 
+const teamRoute = getRouteApi("/_authed/$teamId/");
+const projectRoute = getRouteApi("/_authed/$teamId/$projectId");
+
 // --- Types ---
-
-export interface Project {
-	id: string;
-	name: string;
-	icon: React.ReactNode;
-}
-
-export interface Team {
-	id: string;
-	name: string;
-	color: string;
-	projects: Project[];
-}
 
 interface TeamProjectSwitcherProps {
 	teams: Team[];
 	selectedTeam: Team;
-	selectedProject?: Project;
-	onTeamChange: (team: Team) => void;
-	onProjectChange?: (project: Project) => void;
-	onCreateTeam?: () => void;
-	onCreateProject?: () => void;
 }
 
 // --- Helpers ---
@@ -57,33 +42,32 @@ function TeamAvatar({ color, size = 24 }: { color: string; size?: number }) {
 export function TeamProjectSwitcher({
 	teams,
 	selectedTeam,
-	selectedProject,
-	onTeamChange,
-	onProjectChange,
-	onCreateTeam,
-	onCreateProject,
 }: TeamProjectSwitcherProps) {
+	const { teamId, projectId } = projectRoute.useParams();
+
 	const [open, setOpen] = React.useState(false);
 	const [teamSearch, setTeamSearch] = React.useState("");
 	const [projectSearch, setProjectSearch] = React.useState("");
+	const [hoveredTeam, setHoveredTeam] = React.useState<Team>(selectedTeam);
 	const teamInputRef = React.useRef<HTMLInputElement>(null);
 
 	const filteredTeams = teams.filter((team) =>
 		team.name.toLowerCase().includes(teamSearch.toLowerCase()),
 	);
 
-	const filteredProjects = (selectedTeam.projects ?? []).filter((project) =>
+	const filteredProjects = (hoveredTeam.projects ?? []).filter((project) =>
 		project.name.toLowerCase().includes(projectSearch.toLowerCase()),
 	);
 
 	React.useEffect(() => {
 		if (open) {
+			setHoveredTeam(selectedTeam);
 			setTimeout(() => teamInputRef.current?.focus(), 0);
 		} else {
 			setTeamSearch("");
 			setProjectSearch("");
 		}
-	}, [open]);
+	}, [open, selectedTeam]);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -132,18 +116,21 @@ export function TeamProjectSwitcher({
 									</div>
 								) : (
 									filteredTeams.map((team) => {
-										const isSelected = selectedTeam.id === team.id;
+										const isActive = selectedTeam.id === team.id;
+										const isHovered = hoveredTeam.id === team.id;
 										return (
-											<button
+											<Link
 												key={team.id}
-												type="button"
-												onClick={() => {
-													onTeamChange(team);
-													setTeamSearch("");
+												to="/$teamId"
+												params={{ teamId: team.id }}
+												onClick={() => setOpen(false)}
+												onMouseEnter={() => {
+													setHoveredTeam(team);
+													setProjectSearch("");
 												}}
 												className={cn(
 													"flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm transition-colors",
-													isSelected
+													isHovered
 														? "bg-accent text-accent-foreground"
 														: "text-foreground hover:bg-accent/50",
 												)}
@@ -152,28 +139,12 @@ export function TeamProjectSwitcher({
 												<span className="flex-1 truncate text-left">
 													{team.name}
 												</span>
-												{isSelected && (
+												{isActive && (
 													<Check className="size-4 shrink-0 text-foreground" />
 												)}
-											</button>
+											</Link>
 										);
 									})
-								)}
-								{onCreateTeam && (
-									<>
-										<Separator className="my-1.5" />
-										<button
-											type="button"
-											onClick={() => {
-												onCreateTeam();
-												setOpen(false);
-											}}
-											className="flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-accent/50"
-										>
-											<PlusCircle className="size-6 shrink-0 text-chart-1" />
-											<span>Create Team</span>
-										</button>
-									</>
 								)}
 							</div>
 						</ScrollArea>
@@ -202,51 +173,25 @@ export function TeamProjectSwitcher({
 										No projects found.
 									</div>
 								) : (
-									filteredProjects.map((project) => {
-										const isSelected = selectedProject?.id === project.id;
-										return (
-											<button
-												key={project.id}
-												type="button"
-												onClick={() => {
-													onProjectChange?.(project);
-													setOpen(false);
-												}}
-												className={cn(
-													"flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm transition-colors",
-													isSelected
-														? "bg-accent text-accent-foreground"
-														: "text-foreground hover:bg-accent/50",
-												)}
-											>
-												<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-bold">
-													{project.icon}
-												</span>
-												<span className="flex-1 truncate text-left">
-													{project.name}
-												</span>
-												{isSelected && (
-													<Check className="size-4 shrink-0 text-foreground" />
-												)}
-											</button>
-										);
-									})
-								)}
-								{onCreateProject && (
-									<>
-										<Separator className="my-1.5" />
-										<button
-											type="button"
-											onClick={() => {
-												onCreateProject();
-												setOpen(false);
+									filteredProjects.map((project) => (
+										<Link
+											key={project.id}
+											to="/$teamId/$projectId"
+											params={{
+												teamId: hoveredTeam.id,
+												projectId: project.id,
 											}}
+											onClick={() => setOpen(false)}
 											className="flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-accent/50"
 										>
-											<PlusCircle className="size-6 shrink-0 text-chart-1" />
-											<span>Create Project</span>
-										</button>
-									</>
+											<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-bold">
+												{project.icon}
+											</span>
+											<span className="flex-1 truncate text-left">
+												{project.name}
+											</span>
+										</Link>
+									))
 								)}
 							</div>
 						</ScrollArea>

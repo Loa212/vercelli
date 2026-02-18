@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
-import { Route as AuthedTeamRouteImport } from './routes/_authed/team'
-import { Route as AuthedProjectsRouteImport } from './routes/_authed/projects'
+import { Route as AuthedTeamIdRouteImport } from './routes/_authed/$teamId'
+import { Route as AuthedTeamIdIndexRouteImport } from './routes/_authed/$teamId/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AuthedTeamIdTeamRouteImport } from './routes/_authed/$teamId/team'
+import { Route as AuthedTeamIdProjectsRouteImport } from './routes/_authed/$teamId/projects'
+import { Route as AuthedTeamIdProjectIdRouteImport } from './routes/_authed/$teamId/$projectId'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -30,58 +33,99 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedTeamRoute = AuthedTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
+const AuthedTeamIdRoute = AuthedTeamIdRouteImport.update({
+  id: '/$teamId',
+  path: '/$teamId',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthedRoute,
+const AuthedTeamIdIndexRoute = AuthedTeamIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedTeamIdRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedTeamIdTeamRoute = AuthedTeamIdTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AuthedTeamIdRoute,
+} as any)
+const AuthedTeamIdProjectsRoute = AuthedTeamIdProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AuthedTeamIdRoute,
+} as any)
+const AuthedTeamIdProjectIdRoute = AuthedTeamIdProjectIdRouteImport.update({
+  id: '/$projectId',
+  path: '/$projectId',
+  getParentRoute: () => AuthedTeamIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/team': typeof AuthedTeamRoute
+  '/$teamId': typeof AuthedTeamIdRouteWithChildren
+  '/$teamId/$projectId': typeof AuthedTeamIdProjectIdRoute
+  '/$teamId/projects': typeof AuthedTeamIdProjectsRoute
+  '/$teamId/team': typeof AuthedTeamIdTeamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/$teamId/': typeof AuthedTeamIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/team': typeof AuthedTeamRoute
   '/': typeof AuthedIndexRoute
+  '/$teamId/$projectId': typeof AuthedTeamIdProjectIdRoute
+  '/$teamId/projects': typeof AuthedTeamIdProjectsRoute
+  '/$teamId/team': typeof AuthedTeamIdTeamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/$teamId': typeof AuthedTeamIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
-  '/_authed/projects': typeof AuthedProjectsRoute
-  '/_authed/team': typeof AuthedTeamRoute
+  '/_authed/$teamId': typeof AuthedTeamIdRouteWithChildren
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/$teamId/$projectId': typeof AuthedTeamIdProjectIdRoute
+  '/_authed/$teamId/projects': typeof AuthedTeamIdProjectsRoute
+  '/_authed/$teamId/team': typeof AuthedTeamIdTeamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authed/$teamId/': typeof AuthedTeamIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/projects' | '/team' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/$teamId'
+    | '/$teamId/$projectId'
+    | '/$teamId/projects'
+    | '/$teamId/team'
+    | '/api/auth/$'
+    | '/$teamId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/projects' | '/team' | '/' | '/api/auth/$'
+  to:
+    | '/login'
+    | '/'
+    | '/$teamId/$projectId'
+    | '/$teamId/projects'
+    | '/$teamId/team'
+    | '/api/auth/$'
+    | '/$teamId'
   id:
     | '__root__'
     | '/_authed'
     | '/login'
-    | '/_authed/projects'
-    | '/_authed/team'
+    | '/_authed/$teamId'
     | '/_authed/'
+    | '/_authed/$teamId/$projectId'
+    | '/_authed/$teamId/projects'
+    | '/_authed/$teamId/team'
     | '/api/auth/$'
+    | '/_authed/$teamId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -113,19 +157,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/team': {
-      id: '/_authed/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof AuthedTeamRouteImport
+    '/_authed/$teamId': {
+      id: '/_authed/$teamId'
+      path: '/$teamId'
+      fullPath: '/$teamId'
+      preLoaderRoute: typeof AuthedTeamIdRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/projects': {
-      id: '/_authed/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof AuthedProjectsRouteImport
-      parentRoute: typeof AuthedRoute
+    '/_authed/$teamId/': {
+      id: '/_authed/$teamId/'
+      path: '/'
+      fullPath: '/$teamId/'
+      preLoaderRoute: typeof AuthedTeamIdIndexRouteImport
+      parentRoute: typeof AuthedTeamIdRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -134,18 +178,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/$teamId/team': {
+      id: '/_authed/$teamId/team'
+      path: '/team'
+      fullPath: '/$teamId/team'
+      preLoaderRoute: typeof AuthedTeamIdTeamRouteImport
+      parentRoute: typeof AuthedTeamIdRoute
+    }
+    '/_authed/$teamId/projects': {
+      id: '/_authed/$teamId/projects'
+      path: '/projects'
+      fullPath: '/$teamId/projects'
+      preLoaderRoute: typeof AuthedTeamIdProjectsRouteImport
+      parentRoute: typeof AuthedTeamIdRoute
+    }
+    '/_authed/$teamId/$projectId': {
+      id: '/_authed/$teamId/$projectId'
+      path: '/$projectId'
+      fullPath: '/$teamId/$projectId'
+      preLoaderRoute: typeof AuthedTeamIdProjectIdRouteImport
+      parentRoute: typeof AuthedTeamIdRoute
+    }
   }
 }
 
+interface AuthedTeamIdRouteChildren {
+  AuthedTeamIdProjectIdRoute: typeof AuthedTeamIdProjectIdRoute
+  AuthedTeamIdProjectsRoute: typeof AuthedTeamIdProjectsRoute
+  AuthedTeamIdTeamRoute: typeof AuthedTeamIdTeamRoute
+  AuthedTeamIdIndexRoute: typeof AuthedTeamIdIndexRoute
+}
+
+const AuthedTeamIdRouteChildren: AuthedTeamIdRouteChildren = {
+  AuthedTeamIdProjectIdRoute: AuthedTeamIdProjectIdRoute,
+  AuthedTeamIdProjectsRoute: AuthedTeamIdProjectsRoute,
+  AuthedTeamIdTeamRoute: AuthedTeamIdTeamRoute,
+  AuthedTeamIdIndexRoute: AuthedTeamIdIndexRoute,
+}
+
+const AuthedTeamIdRouteWithChildren = AuthedTeamIdRoute._addFileChildren(
+  AuthedTeamIdRouteChildren,
+)
+
 interface AuthedRouteChildren {
-  AuthedProjectsRoute: typeof AuthedProjectsRoute
-  AuthedTeamRoute: typeof AuthedTeamRoute
+  AuthedTeamIdRoute: typeof AuthedTeamIdRouteWithChildren
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedProjectsRoute: AuthedProjectsRoute,
-  AuthedTeamRoute: AuthedTeamRoute,
+  AuthedTeamIdRoute: AuthedTeamIdRouteWithChildren,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 
