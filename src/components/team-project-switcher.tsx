@@ -1,6 +1,4 @@
-"use client";
-
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import * as React from "react";
 import {
@@ -9,11 +7,9 @@ import {
 	PopoverTrigger,
 } from "~/components/ui/popover";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import type { Team } from "~/lib/data";
 import { cn } from "~/lib/utils";
 import { Button } from "./ui/button";
-
-const teamRoute = getRouteApi("/_authed/$teamId/");
-const projectRoute = getRouteApi("/_authed/$teamId/$projectId");
 
 // --- Types ---
 
@@ -43,8 +39,6 @@ export function TeamProjectSwitcher({
 	teams,
 	selectedTeam,
 }: TeamProjectSwitcherProps) {
-	const { teamId, projectId } = projectRoute.useParams();
-
 	const [open, setOpen] = React.useState(false);
 	const [teamSearch, setTeamSearch] = React.useState("");
 	const [projectSearch, setProjectSearch] = React.useState("");

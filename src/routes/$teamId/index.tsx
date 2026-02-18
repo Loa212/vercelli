@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TEAMS } from "~/lib/data";
 
-export const Route = createFileRoute("/_authed/$teamId/")({
+export const Route = createFileRoute("/$teamId/")({
 	component: RouteComponent,
 });
 
@@ -12,5 +12,5 @@ function RouteComponent() {
 		<div>
 			<h1 className="text-2xl font-bold">{team?.name ?? "Team not found"}</h1>
 		</div>
-	);
+	)
 }

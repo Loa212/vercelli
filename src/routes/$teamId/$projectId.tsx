@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TEAMS } from "~/lib/data";
 
-export const Route = createFileRoute("/_authed/$teamId/$projectId")({
+export const Route = createFileRoute("/$teamId/$projectId")({
 	component: RouteComponent,
 });
 
@@ -16,5 +16,5 @@ function RouteComponent() {
 			</h1>
 			<p className="text-muted-foreground">{team?.name}</p>
 		</div>
-	);
+	)
 }

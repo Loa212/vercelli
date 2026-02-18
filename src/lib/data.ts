@@ -62,3 +62,10 @@ export const TEAMS: Team[] = [
 		projects: projectsD,
 	},
 ];
+
+export const PROJECTS = [
+	...projectsA,
+	...projectsB,
+	...projectsC,
+	...projectsD,
+];

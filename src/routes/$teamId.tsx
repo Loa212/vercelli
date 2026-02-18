@@ -2,7 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/site-header";
 import { authMiddleware } from "~/middleware/auth";
 
-export const Route = createFileRoute("/_authed")({
+export const Route = createFileRoute("/$teamId")({
 	server: {
 		middleware: [authMiddleware],
 	},
