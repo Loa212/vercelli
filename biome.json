@@ -14,6 +14,7 @@
 			"src/integrations/*",
 			"src/lib/*",
 			"src/routes/*",
+			"src/server/*",
 			".vscode/*",
 			"index.html",
 			"vite.config.js"

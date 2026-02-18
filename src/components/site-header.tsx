@@ -1,13 +1,14 @@
 import { IconTriangleFilled } from "@tabler/icons-react";
-import { Link, useParams } from "@tanstack/react-router";
+import { getRouteApi, Link, useParams } from "@tanstack/react-router";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
-import { TEAMS } from "~/lib/data";
 import { TeamProjectSwitcher } from "./team-project-switcher";
 
+const route = getRouteApi("/$teamId");
+
 export function SiteHeader() {
-	const { teamId } = useParams({ strict: false }) as { teamId?: string };
-	const selectedTeam = TEAMS.find((t) => t.id === teamId) ?? TEAMS[0];
+	const { projectId } = useParams({ strict: false });
+	const { team } = route.useLoaderData();
 
 	return (
 		<header className="flex flex-col h-(--header-height) shrink-0 items-center gap-6 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
@@ -17,7 +18,18 @@ export function SiteHeader() {
 					orientation="vertical"
 					className="mx-2 data-[orientation=vertical]:h-4 border rotate-25 border-foreground"
 				/>
-				<TeamProjectSwitcher teams={TEAMS} selectedTeam={selectedTeam} />
+				<TeamProjectSwitcher display="team" />
+
+				{projectId && (
+					<>
+						<Separator
+							orientation="vertical"
+							className="mx-2 data-[orientation=vertical]:h-4 border rotate-25 border-foreground"
+						/>
+						<TeamProjectSwitcher display="project" />
+					</>
+				)}
+
 				<div className="ml-auto flex items-center gap-2">
 					<Button variant="ghost" asChild size="sm" className="hidden sm:flex">
 						<a
@@ -37,7 +49,7 @@ export function SiteHeader() {
 					<li>
 						<Link
 							to="/$teamId"
-							params={{ teamId: selectedTeam.id }}
+							params={{ teamId: team.id }}
 							activeProps={{ className: "*:border-b! *:border-white" }}
 							activeOptions={{ exact: true }}
 						>
@@ -52,7 +64,7 @@ export function SiteHeader() {
 					<li>
 						<Link
 							to="/$teamId/projects"
-							params={{ teamId: selectedTeam.id }}
+							params={{ teamId: team.id }}
 							activeProps={{ className: "*:border-b! *:border-white" }}
 						>
 							<Button
@@ -66,7 +78,7 @@ export function SiteHeader() {
 					<li>
 						<Link
 							to="/$teamId/team"
-							params={{ teamId: selectedTeam.id }}
+							params={{ teamId: team.id }}
 							activeProps={{ className: "*:border-b! *:border-white" }}
 						>
 							<Button

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link, useParams } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import * as React from "react";
 import {
@@ -11,14 +11,11 @@ import type { Team } from "~/lib/data";
 import { cn } from "~/lib/utils";
 import { Button } from "./ui/button";
 
-// --- Types ---
+const route = getRouteApi("/$teamId");
 
 interface TeamProjectSwitcherProps {
-	teams: Team[];
-	selectedTeam: Team;
+	display: "team" | "project";
 }
-
-// --- Helpers ---
 
 function TeamAvatar({ color, size = 24 }: { color: string; size?: number }) {
 	return (
@@ -33,16 +30,16 @@ function TeamAvatar({ color, size = 24 }: { color: string; size?: number }) {
 	);
 }
 
-// --- Component ---
+export function TeamProjectSwitcher({ display }: TeamProjectSwitcherProps) {
+	const { teamId, projectId } = useParams({ strict: false });
+	const { projects, teams, team } = route.useLoaderData();
 
-export function TeamProjectSwitcher({
-	teams,
-	selectedTeam,
-}: TeamProjectSwitcherProps) {
+	const currentProject = projects.find((p) => p.id === projectId);
+
 	const [open, setOpen] = React.useState(false);
 	const [teamSearch, setTeamSearch] = React.useState("");
 	const [projectSearch, setProjectSearch] = React.useState("");
-	const [hoveredTeam, setHoveredTeam] = React.useState<Team>(selectedTeam);
+	const [hoveredTeam, setHoveredTeam] = React.useState<Team>(team);
 	const teamInputRef = React.useRef<HTMLInputElement>(null);
 
 	const filteredTeams = teams.filter((team) =>
@@ -55,20 +52,35 @@ export function TeamProjectSwitcher({
 
 	React.useEffect(() => {
 		if (open) {
-			setHoveredTeam(selectedTeam);
+			setHoveredTeam(team);
 			setTimeout(() => teamInputRef.current?.focus(), 0);
 		} else {
 			setTeamSearch("");
 			setProjectSearch("");
 		}
-	}, [open, selectedTeam]);
+	}, [open, team]);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<div className="flex items-center gap-2">
-				<TeamAvatar color={selectedTeam.color} size={20} />
-				<span className="max-w-30 truncate">{selectedTeam.name}</span>
-			</div>
+			{display === "team" ? (
+				<Link
+					to="/$teamId"
+					params={{ teamId: team.id }}
+					className="flex items-center gap-2"
+				>
+					<div className="flex items-center gap-2">
+						<TeamAvatar color={team.color} size={20} />
+						<span className="max-w-30 truncate">{team.name}</span>
+					</div>
+				</Link>
+			) : (
+				<div className="flex items-center gap-2">
+					<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-bold">
+						{currentProject?.iconName}
+					</span>
+					<span className="max-w-30 truncate">{currentProject?.name}</span>
+				</div>
+			)}
 			<PopoverTrigger asChild>
 				<Button
 					role="combobox"
@@ -109,17 +121,17 @@ export function TeamProjectSwitcher({
 										No teams found.
 									</div>
 								) : (
-									filteredTeams.map((team) => {
-										const isActive = selectedTeam.id === team.id;
-										const isHovered = hoveredTeam.id === team.id;
+									filteredTeams.map((t) => {
+										const isActive = team.id === t.id;
+										const isHovered = hoveredTeam.id === t.id;
 										return (
 											<Link
-												key={team.id}
+												key={t.id}
 												to="/$teamId"
-												params={{ teamId: team.id }}
+												params={{ teamId: t.id }}
 												onClick={() => setOpen(false)}
 												onMouseEnter={() => {
-													setHoveredTeam(team);
+													setHoveredTeam(t);
 													setProjectSearch("");
 												}}
 												className={cn(
@@ -129,9 +141,9 @@ export function TeamProjectSwitcher({
 														: "text-foreground hover:bg-accent/50",
 												)}
 											>
-												<TeamAvatar color={team.color} size={24} />
+												<TeamAvatar color={t.color} size={24} />
 												<span className="flex-1 truncate text-left">
-													{team.name}
+													{t.name}
 												</span>
 												{isActive && (
 													<Check className="size-4 shrink-0 text-foreground" />
@@ -142,6 +154,10 @@ export function TeamProjectSwitcher({
 								)}
 							</div>
 						</ScrollArea>
+
+						<p>
+							teamId: {teamId} | projectId: {projectId}
+						</p>
 					</div>
 
 					{/* Projects Panel */}
@@ -179,7 +195,7 @@ export function TeamProjectSwitcher({
 											className="flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-accent/50"
 										>
 											<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-bold">
-												{project.icon}
+												{project.iconName}
 											</span>
 											<span className="flex-1 truncate text-left">
 												{project.name}

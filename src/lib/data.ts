@@ -2,7 +2,7 @@ export interface Project {
 	id: string;
 	name: string;
 	teamId: string;
-	icon: React.ReactNode;
+	iconName: string;
 }
 
 export interface Team {
@@ -13,27 +13,27 @@ export interface Team {
 }
 
 export const projectsA: Project[] = [
-	{ id: "p3", name: "dashboard", teamId: "1", icon: "D" },
-	{ id: "p4", name: "analytics", teamId: "1", icon: "A" },
-	{ id: "p8", name: "portfolio", teamId: "1", icon: "P" },
+	{ id: "p3", name: "dashboard", teamId: "1", iconName: "D" },
+	{ id: "p4", name: "analytics", teamId: "1", iconName: "A" },
+	{ id: "p8", name: "portfolio", teamId: "1", iconName: "P" },
 ];
 
 export const projectsB: Project[] = [
-	{ id: "p5", name: "trend-api", teamId: "2", icon: "T" },
-	{ id: "p6", name: "web-scraper", teamId: "2", icon: "W" },
-	{ id: "p9", name: "data-pipeline", teamId: "2", icon: "D" },
-	{ id: "p10", name: "insights-ui", teamId: "2", icon: "I" },
+	{ id: "p5", name: "trend-api", teamId: "2", iconName: "T" },
+	{ id: "p6", name: "web-scraper", teamId: "2", iconName: "W" },
+	{ id: "p9", name: "data-pipeline", teamId: "2", iconName: "D" },
+	{ id: "p10", name: "insights-ui", teamId: "2", iconName: "I" },
 ];
 
 export const projectsC: Project[] = [
-	{ id: "p1", name: "ftm-app", teamId: "3", icon: "F" },
-	{ id: "p2", name: "opti", teamId: "3", icon: "O" },
+	{ id: "p1", name: "ftm-app", teamId: "3", iconName: "F" },
+	{ id: "p2", name: "opti", teamId: "3", iconName: "O" },
 ];
 
 export const projectsD: Project[] = [
-	{ id: "p7", name: "main-site", teamId: "4", icon: "M" },
-	{ id: "p11", name: "docs", teamId: "4", icon: "D" },
-	{ id: "p12", name: "design-system", teamId: "4", icon: "S" },
+	{ id: "p7", name: "main-site", teamId: "4", iconName: "M" },
+	{ id: "p11", name: "docs", teamId: "4", iconName: "D" },
+	{ id: "p12", name: "design-system", teamId: "4", iconName: "S" },
 ];
 
 export const TEAMS: Team[] = [
