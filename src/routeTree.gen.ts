@@ -16,7 +16,9 @@ import { Route as TeamIdIndexRouteImport } from './routes/$teamId/index'
 import { Route as TeamIdTeamRouteImport } from './routes/$teamId/team'
 import { Route as TeamIdProjectsRouteImport } from './routes/$teamId/projects'
 import { Route as TeamIdProjectIdRouteImport } from './routes/$teamId/$projectId'
+import { Route as TeamIdProjectIdIndexRouteImport } from './routes/$teamId/$projectId/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as TeamIdProjectIdSettingsRouteImport } from './routes/$teamId/$projectId/settings'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -53,41 +55,56 @@ const TeamIdProjectIdRoute = TeamIdProjectIdRouteImport.update({
   path: '/$projectId',
   getParentRoute: () => TeamIdRoute,
 } as any)
+const TeamIdProjectIdIndexRoute = TeamIdProjectIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TeamIdProjectIdRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TeamIdProjectIdSettingsRoute = TeamIdProjectIdSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => TeamIdProjectIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$teamId': typeof TeamIdRouteWithChildren
   '/login': typeof LoginRoute
-  '/$teamId/$projectId': typeof TeamIdProjectIdRoute
+  '/$teamId/$projectId': typeof TeamIdProjectIdRouteWithChildren
   '/$teamId/projects': typeof TeamIdProjectsRoute
   '/$teamId/team': typeof TeamIdTeamRoute
   '/$teamId/': typeof TeamIdIndexRoute
+  '/$teamId/$projectId/settings': typeof TeamIdProjectIdSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/$teamId/$projectId/': typeof TeamIdProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/$teamId/$projectId': typeof TeamIdProjectIdRoute
   '/$teamId/projects': typeof TeamIdProjectsRoute
   '/$teamId/team': typeof TeamIdTeamRoute
   '/$teamId': typeof TeamIdIndexRoute
+  '/$teamId/$projectId/settings': typeof TeamIdProjectIdSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/$teamId/$projectId': typeof TeamIdProjectIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$teamId': typeof TeamIdRouteWithChildren
   '/login': typeof LoginRoute
-  '/$teamId/$projectId': typeof TeamIdProjectIdRoute
+  '/$teamId/$projectId': typeof TeamIdProjectIdRouteWithChildren
   '/$teamId/projects': typeof TeamIdProjectsRoute
   '/$teamId/team': typeof TeamIdTeamRoute
   '/$teamId/': typeof TeamIdIndexRoute
+  '/$teamId/$projectId/settings': typeof TeamIdProjectIdSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/$teamId/$projectId/': typeof TeamIdProjectIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,16 +116,19 @@ export interface FileRouteTypes {
     | '/$teamId/projects'
     | '/$teamId/team'
     | '/$teamId/'
+    | '/$teamId/$projectId/settings'
     | '/api/auth/$'
+    | '/$teamId/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
-    | '/$teamId/$projectId'
     | '/$teamId/projects'
     | '/$teamId/team'
     | '/$teamId'
+    | '/$teamId/$projectId/settings'
     | '/api/auth/$'
+    | '/$teamId/$projectId'
   id:
     | '__root__'
     | '/'
@@ -118,7 +138,9 @@ export interface FileRouteTypes {
     | '/$teamId/projects'
     | '/$teamId/team'
     | '/$teamId/'
+    | '/$teamId/$projectId/settings'
     | '/api/auth/$'
+    | '/$teamId/$projectId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -179,6 +201,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamIdProjectIdRouteImport
       parentRoute: typeof TeamIdRoute
     }
+    '/$teamId/$projectId/': {
+      id: '/$teamId/$projectId/'
+      path: '/'
+      fullPath: '/$teamId/$projectId/'
+      preLoaderRoute: typeof TeamIdProjectIdIndexRouteImport
+      parentRoute: typeof TeamIdProjectIdRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -186,18 +215,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$teamId/$projectId/settings': {
+      id: '/$teamId/$projectId/settings'
+      path: '/settings'
+      fullPath: '/$teamId/$projectId/settings'
+      preLoaderRoute: typeof TeamIdProjectIdSettingsRouteImport
+      parentRoute: typeof TeamIdProjectIdRoute
+    }
   }
 }
 
+interface TeamIdProjectIdRouteChildren {
+  TeamIdProjectIdSettingsRoute: typeof TeamIdProjectIdSettingsRoute
+  TeamIdProjectIdIndexRoute: typeof TeamIdProjectIdIndexRoute
+}
+
+const TeamIdProjectIdRouteChildren: TeamIdProjectIdRouteChildren = {
+  TeamIdProjectIdSettingsRoute: TeamIdProjectIdSettingsRoute,
+  TeamIdProjectIdIndexRoute: TeamIdProjectIdIndexRoute,
+}
+
+const TeamIdProjectIdRouteWithChildren = TeamIdProjectIdRoute._addFileChildren(
+  TeamIdProjectIdRouteChildren,
+)
+
 interface TeamIdRouteChildren {
-  TeamIdProjectIdRoute: typeof TeamIdProjectIdRoute
+  TeamIdProjectIdRoute: typeof TeamIdProjectIdRouteWithChildren
   TeamIdProjectsRoute: typeof TeamIdProjectsRoute
   TeamIdTeamRoute: typeof TeamIdTeamRoute
   TeamIdIndexRoute: typeof TeamIdIndexRoute
 }
 
 const TeamIdRouteChildren: TeamIdRouteChildren = {
-  TeamIdProjectIdRoute: TeamIdProjectIdRoute,
+  TeamIdProjectIdRoute: TeamIdProjectIdRouteWithChildren,
   TeamIdProjectsRoute: TeamIdProjectsRoute,
   TeamIdTeamRoute: TeamIdTeamRoute,
   TeamIdIndexRoute: TeamIdIndexRoute,

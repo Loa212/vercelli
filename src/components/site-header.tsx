@@ -46,49 +46,85 @@ export function SiteHeader() {
 
 			<nav className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
 				<ul className="flex items-center gap-3">
-					<li>
-						<Link
-							to="/$teamId"
-							params={{ teamId: team.id }}
-							activeProps={{ className: "*:border-b! *:border-white" }}
-							activeOptions={{ exact: true }}
-						>
-							<Button
-								variant="link"
-								className="rounded-none hover:no-underline hover:bg-muted"
-							>
-								Overview
-							</Button>
-						</Link>
-					</li>
-					<li>
-						<Link
-							to="/$teamId/projects"
-							params={{ teamId: team.id }}
-							activeProps={{ className: "*:border-b! *:border-white" }}
-						>
-							<Button
-								variant="link"
-								className="rounded-none hover:no-underline hover:bg-muted"
-							>
-								Projects
-							</Button>
-						</Link>
-					</li>
-					<li>
-						<Link
-							to="/$teamId/team"
-							params={{ teamId: team.id }}
-							activeProps={{ className: "*:border-b! *:border-white" }}
-						>
-							<Button
-								variant="link"
-								className="rounded-none hover:no-underline hover:bg-muted"
-							>
-								Team
-							</Button>
-						</Link>
-					</li>
+					{projectId ? (
+						<>
+							<li>
+								<Link
+									to="/$teamId/$projectId"
+									params={{ teamId: team.id, projectId }}
+									activeProps={{ className: "*:border-b! *:border-white" }}
+									activeOptions={{ exact: true }}
+								>
+									<Button
+										variant="link"
+										className="rounded-none hover:no-underline hover:bg-muted"
+									>
+										Todos
+									</Button>
+								</Link>
+							</li>
+							<li>
+								<Link
+									to="/$teamId/$projectId/settings"
+									params={{ teamId: team.id, projectId }}
+									activeProps={{ className: "*:border-b! *:border-white" }}
+								>
+									<Button
+										variant="link"
+										className="rounded-none hover:no-underline hover:bg-muted"
+									>
+										Settings
+									</Button>
+								</Link>
+							</li>
+						</>
+					) : (
+						<>
+							<li>
+								<Link
+									to="/$teamId"
+									params={{ teamId: team.id }}
+									activeProps={{ className: "*:border-b! *:border-white" }}
+									activeOptions={{ exact: true }}
+								>
+									<Button
+										variant="link"
+										className="rounded-none hover:no-underline hover:bg-muted"
+									>
+										Overview
+									</Button>
+								</Link>
+							</li>
+							<li>
+								<Link
+									to="/$teamId/projects"
+									params={{ teamId: team.id }}
+									activeProps={{ className: "*:border-b! *:border-white" }}
+								>
+									<Button
+										variant="link"
+										className="rounded-none hover:no-underline hover:bg-muted"
+									>
+										Projects
+									</Button>
+								</Link>
+							</li>
+							<li>
+								<Link
+									to="/$teamId/team"
+									params={{ teamId: team.id }}
+									activeProps={{ className: "*:border-b! *:border-white" }}
+								>
+									<Button
+										variant="link"
+										className="rounded-none hover:no-underline hover:bg-muted"
+									>
+										Team
+									</Button>
+								</Link>
+							</li>
+						</>
+					)}
 				</ul>
 			</nav>
 		</header>
