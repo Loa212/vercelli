@@ -31,7 +31,7 @@ function TeamAvatar({ color, size = 24 }: { color: string; size?: number }) {
 }
 
 export function TeamProjectSwitcher({ display }: TeamProjectSwitcherProps) {
-	const { teamId, projectId } = useParams({ strict: false });
+	const { projectId } = useParams({ strict: false });
 	const { projects, teams, team } = route.useLoaderData();
 
 	const currentProject = projects.find((p) => p.id === projectId);
