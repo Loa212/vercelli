@@ -143,7 +143,7 @@ export const projectsD: Project[] = [
 export const TEAMS: Team[] = [
 	{
 		id: "1",
-		name: "loa212's projects",
+		name: "loa212's old team",
 		color: "linear-gradient(135deg, #6ee7b7, #3b82f6, #a78bfa)",
 		projects: projectsA,
 	},
