@@ -93,7 +93,7 @@ export function TeamProjectSwitcher({ display }: TeamProjectSwitcherProps) {
 			</PopoverTrigger>
 			<PopoverContent
 				className="w-135 p-0 overflow-hidden"
-				align="start"
+				align="center"
 				sideOffset={8}
 			>
 				<div className="flex h-85">
@@ -154,10 +154,6 @@ export function TeamProjectSwitcher({ display }: TeamProjectSwitcherProps) {
 								)}
 							</div>
 						</ScrollArea>
-
-						<p>
-							teamId: {teamId} | projectId: {projectId}
-						</p>
 					</div>
 
 					{/* Projects Panel */}
